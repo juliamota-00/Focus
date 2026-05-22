@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foco · Júlia Mota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --surface3: #26262e;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0ede8;
+    --text2: #a09a93;
+    --text3: #5e5a56;
+    --gold: #c9a96e;
+    --gold2: #e8c88a;
+    --gold-dim: rgba(201,169,110,0.12);
+    --gold-glow: rgba(201,169,110,0.06);
+    --focus-color: #c9a96e;
+    --break-color: #7db8a4;
+    --break-dim: rgba(125,184,164,0.12);
+    --danger: #c07070;
+    --success: #7db8a4;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(13,13,15,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a {
+    font-size: 0.8rem;
+    color: var(--text2);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* LAYOUT */
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 1.5rem;
+  }
+
+  /* POMODORO — spans full width */
+  .pomodoro-wrap {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pomodoro-wrap::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 300px; height: 200px;
+    background: var(--gold-glow);
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+  }
+
+  .phase-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text2);
+    transition: color 0.4s;
+  }
+  .phase-label.break { color: var(--break-color); }
+
+  /* Ring timer */
+  .ring-wrap {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    flex-shrink: 0;
+  }
+
+  .ring-wrap svg {
+    transform: rotate(-90deg);
+    position: absolute;
+    top: 0; left: 0;
+  }
+
+  .ring-bg { fill: none; stroke: var(--surface3); stroke-width: 6; }
+  .ring-progress {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 6;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear, stroke 0.4s;
+  }
+
+  .ring-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .timer-display {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .timer-sub {
+    font-size: 0.7rem;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* Controls */
+  .timer-controls {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text);
+    padding: 0.6rem 1.4rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: var(--surface2); border-color: rgba(255,255,255,0.2); }
+
+  .btn-primary {
+    background: var(--gold-dim);
+    border-color: rgba(201,169,110,0.3);
+    color: var(--gold2);
+    padding: 0.75rem 2rem;
+    font-size: 0.9rem;
+  }
+  .btn-primary:hover { background: rgba(201,169,110,0.2); }
+
+  .btn-break {
+    background: var(--break-dim);
+    border-color: rgba(125,184,164,0.3);
+    color: var(--break-color);
+  }
+
+  /* Session dots */
+  .session-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    transition: background 0.3s;
+  }
+  .dot.done { background: var(--gold); border-color: var(--gold); }
+
+  /* Mode tabs inside pomodoro */
+  .mode-tabs {
+    display: flex;
+    gap: 0;
+    background: var(--surface2);
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .mode-tab {
+    font-size: 0.75rem;
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .mode-tab.active { background: var(--surface3); color: var(--text); }
+
+  /* TASKS */
+  .tasks-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: var(--gold-dim);
+    color: var(--gold);
+    border: 1px solid rgba(201,169,110,0.25);
+    letter-spacing: 0.05em;
+  }
+
+  /* AI task input */
+  .ai-input-wrap {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .ai-label {
+    font-size: 0.7rem;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  textarea.ai-input {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 0.75rem 1rem;
+    resize: none;
+    min-height: 72px;
+    outline: none;
+    transition: border 0.2s;
+    line-height: 1.5;
+  }
+  textarea.ai-input:focus { border-color: rgba(201,169,110,0.4); }
+  textarea.ai-input::placeholder { color: var(--text3); }
+
+  .btn-ai {
+    flex-shrink: 0;
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,169,110,0.3);
+    color: var(--gold2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+  .btn-ai:hover { background: rgba(201,169,110,0.2); }
+  .btn-ai:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Post-its grid */
+  .postits-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .postits-grid::-webkit-scrollbar { width: 3px; }
+  .postits-grid::-webkit-scrollbar-track { background: transparent; }
+  .postits-grid::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .postit {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .postit::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 2px 0 0 2px;
+    background: var(--cat-color, var(--gold));
+    opacity: 0.7;
+  }
+
+  .postit.done { opacity: 0.45; }
+  .postit.done .task-text { text-decoration: line-through; }
+
+  .task-check {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border2);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    background: transparent;
+    font-size: 10px;
+    color: transparent;
+  }
+  .task-check.checked {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .task-content { flex: 1; }
+  .task-text { font-size: 0.88rem; line-height: 1.4; color: var(--text); }
+  .task-meta {
+    font-size: 0.7rem;
+    color: var(--text3);
+    margin-top: 3px;
+    letter-spacing: 0.04em;
+  }
+
+  .task-del {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 0.75rem;
+    padding: 2px 4px;
+    border-radius: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .postit:hover .task-del { opacity: 1; }
+  .task-del:hover { color: var(--danger); }
+
+  .empty-state {
+    text-align: center;
+    color: var(--text3);
+    font-size: 0.82rem;
+    padding: 1.5rem;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    line-height: 1.6;
+  }
+
+  .ai-loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--text2);
+    padding: 0.5rem 0;
+  }
+
+  .dot-pulse {
+    display: flex; gap: 4px;
+  }
+  .dot-pulse span {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+  .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+
+  /* MONTHLY GOALS */
+  .goals-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .goal-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: all 0.2s;
+  }
+  .goal-item.done { opacity: 0.45; }
+  .goal-item.done .goal-text { text-decoration: line-through; }
+
+  .goal-check {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border2);
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.25s;
+    background: transparent;
+    font-size: 10px;
+    color: transparent;
+  }
+  .goal-check.checked {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .goal-content { flex: 1; }
+  .goal-text { font-size: 0.88rem; color: var(--text); }
+  .goal-category {
+    font-size: 0.68rem;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .goal-del {
+    background: none; border: none;
+    color: var(--text3); cursor: pointer;
+    font-size: 0.8rem; padding: 2px 4px;
+    border-radius: 4px; opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .goal-item:hover .goal-del { opacity: 1; }
+  .goal-del:hover { color: var(--danger); }
+
+  .goal-progress {
+    display: flex; gap: 6px; align-items: center;
+  }
+  .progress-bar {
+    flex: 1; height: 3px;
+    background: var(--surface3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 99px;
+    transition: width 0.4s;
+  }
+  .progress-label { font-size: 0.72rem; color: var(--text3); white-space: nowrap; }
+
+  .add-goal-row {
+    display: flex; gap: 0.5rem;
+  }
+  .add-goal-row input {
+    flex: 1;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 0.6rem 0.9rem;
+    outline: none;
+    transition: border 0.2s;
+  }
+  .add-goal-row input:focus { border-color: rgba(201,169,110,0.4); }
+  .add-goal-row input::placeholder { color: var(--text3); }
+
+  /* CAT CHIPS */
+  .cat-chips {
+    display: flex; gap: 0.4rem; flex-wrap: wrap;
+  }
+  .chip {
+    font-size: 0.68rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.04em;
+  }
+  .chip.active, .chip:hover { background: var(--surface3); color: var(--text); }
+  .chip[data-cat="trabalho"].active { border-color: rgba(201,169,110,0.4); color: var(--gold); }
+  .chip[data-cat="ti"].active { border-color: rgba(125,184,164,0.4); color: var(--break-color); }
+  .chip[data-cat="pessoal"].active { border-color: rgba(192,112,112,0.4); color: var(--danger); }
+
+  /* MUSIC INDICATOR */
+  .music-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.78rem;
+    color: var(--text2);
+    padding: 0.6rem 1rem;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+  .wave {
+    display: flex; gap: 2px; align-items: center; height: 14px;
+  }
+  .wave span {
+    width: 2px;
+    background: var(--gold);
+    border-radius: 2px;
+    animation: wave 1s ease-in-out infinite;
+  }
+  .wave span:nth-child(1) { animation-delay: 0s; height: 6px; }
+  .wave span:nth-child(2) { animation-delay: 0.15s; height: 12px; }
+  .wave span:nth-child(3) { animation-delay: 0.3s; height: 8px; }
+  .wave span:nth-child(4) { animation-delay: 0.45s; height: 14px; }
+  .wave span:nth-child(5) { animation-delay: 0.6s; height: 6px; }
+  .wave.paused span { animation-play-state: paused; height: 3px; }
+  .wave.break-wave span { background: var(--break-color); }
+
+  @keyframes wave {
+    0%,100% { transform: scaleY(0.4); }
+    50% { transform: scaleY(1); }
+  }
+
+  /* FLOATING ACTION BUTTON (mobile) */
+  .fab {
+    display: none;
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 999;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: none;
+    cursor: pointer;
+    font-size: 1.3rem;
+    color: #0d0d0f;
+    font-weight: 700;
+    box-shadow: 0 4px 24px rgba(201,169,110,0.35);
+    transition: all 0.2s;
+    align-items: center;
+    justify-content: center;
+  }
+  .fab:hover { transform: scale(1.06); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links { display: none; }
+    .page {
+      grid-template-columns: 1fr;
+      padding: 1.5rem 1rem 6rem;
+      gap: 1rem;
+    }
+    .pomodoro-wrap { padding: 2rem 1.25rem 1.75rem; }
+    .timer-display { font-size: 2.5rem; }
+    .ring-wrap { width: 170px; height: 170px; }
+    .fab { display: flex; }
+  }
+
+  /* FADE IN */
+  .fade-in {
+    animation: fadeIn 0.5s ease forwards;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="https://juliamota-00.github.io/" class="nav-logo">J. Mota</a>
+  <div class="nav-links">
+    <a href="https://juliamota-00.github.io/">← Portfólio</a>
+    <a href="#timer">Timer</a>
+    <a href="#tasks">Tarefas</a>
+    <a href="#goals">Metas</a>
+  </div>
+</nav>
+
+<main class="page">
+
+  <!-- ═══ POMODORO ═══ -->
+  <section class="pomodoro-wrap fade-in" id="timer">
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-minutes="25" onclick="setMode(this)">Foco 25</button>
+      <button class="mode-tab" data-minutes="50" onclick="setMode(this)">Foco 50</button>
+      <button class="mode-tab" data-minutes="5" onclick="setMode(this)">Pausa 5</button>
+    </div>
+
+    <div class="phase-label" id="phaseLabel">SESSÃO DE FOCO</div>
+
+    <div class="ring-wrap">
+      <svg width="200" height="200" viewBox="0 0 200 200">
+        <circle class="ring-bg" cx="100" cy="100" r="88"/>
+        <circle class="ring-progress" cx="100" cy="100" r="88" id="ringProgress"
+          stroke-dasharray="553" stroke-dashoffset="0"/>
+      </svg>
+      <div class="ring-inner">
+        <span class="timer-display" id="timerDisplay">25:00</span>
+        <span class="timer-sub" id="timerSub">min restantes</span>
+      </div>
+    </div>
+
+    <div class="music-bar" id="musicBar">
+      <div class="wave paused" id="wave">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <span id="musicLabel">▶ Música ambiente para foco</span>
+    </div>
+
+    <div class="timer-controls">
+      <button class="btn" onclick="resetTimer()">Reiniciar</button>
+      <button class="btn btn-primary" id="startBtn" onclick="toggleTimer()">Iniciar</button>
+      <button class="btn" id="skipBtn" onclick="skipPhase()">Pular fase</button>
+    </div>
+
+    <div class="session-dots" id="sessionDots">
+      <div class="dot" id="d1"></div>
+      <div class="dot" id="d2"></div>
+      <div class="dot" id="d3"></div>
+      <div class="dot" id="d4"></div>
+    </div>
+
+  </section>
+
+  <!-- ═══ TAREFAS DE HOJE ═══ -->
+  <section class="tasks-wrap fade-in" id="tasks" style="animation-delay:0.1s">
+
+    <div class="section-header">
+      <h2 class="section-title">Tarefas de hoje</h2>
+      <span class="badge" id="taskBadge">0 pendentes</span>
+    </div>
+
+    <div>
+      <p class="ai-label">Diga suas tarefas para a IA organizar ✦</p>
+      <div style="display:flex;gap:0.5rem;align-items:flex-start">
+        <textarea class="ai-input" id="aiTaskInput"
+          placeholder="Ex: lavar roupa, reunião às 14h, estudar Python, entregar relatório..."></textarea>
+        <button class="btn-ai" id="btnOrganize" onclick="organizeWithAI()">Organizar</button>
+      </div>
+    </div>
+
+    <div id="aiLoading" style="display:none" class="ai-loading">
+      <div class="dot-pulse"><span></span><span></span><span></span></div>
+      Organizando suas tarefas...
+    </div>
+
+    <div class="postits-grid" id="postitsGrid">
+      <div class="empty-state" id="emptyTasks">
+        Descreva suas tarefas acima e<br>a IA vai montar um roteiro pra você 🗂️
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══ METAS DO MÊS ═══ -->
+  <section class="goals-wrap fade-in" id="goals" style="animation-delay:0.2s">
+
+    <div class="section-header">
+      <h2 class="section-title">Metas do mês</h2>
+      <span class="badge" id="goalBadge">0 / 0</span>
+    </div>
+
+    <div class="goal-progress">
+      <div class="progress-bar">
+        <div class="progress-fill" id="goalProgressFill" style="width:0%"></div>
+      </div>
+      <span class="progress-label" id="goalProgressLabel">0%</span>
+    </div>
+
+    <div class="cat-chips">
+      <button class="chip active" data-cat="pessoal" onclick="selectGoalCat(this)">Pessoal</button>
+      <button class="chip" data-cat="trabalho" onclick="selectGoalCat(this)">Trabalho</button>
+      <button class="chip" data-cat="ti" onclick="selectGoalCat(this)">TI / Portfólio</button>
+      <button class="chip" data-cat="saude" onclick="selectGoalCat(this)">Saúde</button>
+    </div>
+
+    <div class="add-goal-row">
+      <input type="text" id="goalInput" placeholder="Adicionar meta..." onkeydown="if(event.key==='Enter')addGoal()">
+      <button class="btn btn-primary" style="padding:0.6rem 1.2rem;font-size:0.82rem" onclick="addGoal()">+ Adicionar</button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:0.5rem;max-height:300px;overflow-y:auto;padding-right:4px" id="goalsList"></div>
+
+  </section>
+
+</main>
+
+<!-- FAB MOBILE -->
+<button class="fab" id="fabBtn" onclick="toggleTimer()" title="Iniciar/pausar timer">▶</button>
+
+<script>
+// ═══ TIMER ═══
+let totalSeconds = 25 * 60;
+let remaining = totalSeconds;
+let running = false;
+let interval = null;
+let isFocus = true;
+let session = 0;
+let focusMinutes = 25;
+
+const CIRCUMFERENCE = 2 * Math.PI * 88;
+const ring = document.getElementById('ringProgress');
+const display = document.getElementById('timerDisplay');
+const sub = document.getElementById('timerSub');
+const phaseLabel = document.getElementById('phaseLabel');
+const startBtn = document.getElementById('startBtn');
+const fab = document.getElementById('fabBtn');
+const wave = document.getElementById('wave');
+const musicLabel = document.getElementById('musicLabel');
+
+ring.style.strokeDasharray = CIRCUMFERENCE;
+
+function fmt(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+function updateRing() {
+  const pct = remaining / totalSeconds;
+  const offset = CIRCUMFERENCE * (1 - pct);
+  ring.style.strokeDashoffset = offset;
+  if (isFocus) {
+    ring.style.stroke = '#c9a96e';
+  } else {
+    ring.style.stroke = '#7db8a4';
+  }
+}
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(interval);
+    running = false;
+    startBtn.textContent = 'Continuar';
+    fab.textContent = '▶';
+    wave.classList.add('paused');
+  } else {
+    running = true;
+    startBtn.textContent = 'Pausar';
+    fab.textContent = '⏸';
+    wave.classList.remove('paused');
+    interval = setInterval(tick, 1000);
+  }
+}
+
+function tick() {
+  if (remaining <= 0) {
+    clearInterval(interval);
+    running = false;
+    onPhaseEnd();
+    return;
+  }
+  remaining--;
+  display.textContent = fmt(remaining);
+  updateRing();
+  sub.textContent = remaining <= 60 ? '⚡ quase lá!' : (isFocus ? 'foco total' : 'descanse');
+}
+
+function onPhaseEnd() {
+  if (isFocus) {
+    session = Math.min(session + 1, 4);
+    updateDots();
+    isFocus = false;
+    totalSeconds = 5 * 60;
+    remaining = totalSeconds;
+    phaseLabel.textContent = '☕ INTERVALO';
+    phaseLabel.classList.add('break');
+    wave.classList.add('break-wave');
+    musicLabel.textContent = '▶ Música animada para a pausa';
+    startBtn.textContent = 'Pausar pausa';
+    display.textContent = fmt(remaining);
+    updateRing();
+    interval = setInterval(tick, 1000);
+    running = true;
+    wave.classList.remove('paused');
+    if (session === 4) session = 0;
+  } else {
+    isFocus = true;
+    totalSeconds = focusMinutes * 60;
+    remaining = totalSeconds;
+    phaseLabel.textContent = 'SESSÃO DE FOCO';
+    phaseLabel.classList.remove('break');
+    wave.classList.remove('break-wave');
+    musicLabel.textContent = '▶ Música ambiente para foco';
+    startBtn.textContent = 'Iniciar';
+    fab.textContent = '▶';
+    display.textContent = fmt(remaining);
+    updateRing();
+    running = false;
+    wave.classList.add('paused');
+  }
+}
+
+function resetTimer() {
+  clearInterval(interval);
+  running = false;
+  isFocus = true;
+  remaining = focusMinutes * 60;
+  totalSeconds = remaining;
+  display.textContent = fmt(remaining);
+  sub.textContent = 'min restantes';
+  startBtn.textContent = 'Iniciar';
+  fab.textContent = '▶';
+  phaseLabel.textContent = 'SESSÃO DE FOCO';
+  phaseLabel.classList.remove('break');
+  wave.classList.add('paused');
+  wave.classList.remove('break-wave');
+  updateRing();
+}
+
+function skipPhase() { onPhaseEnd(); }
+
+function setMode(btn) {
+  document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const mins = parseInt(btn.dataset.minutes);
+  if (mins !== 5) { focusMinutes = mins; isFocus = true; }
+  else { isFocus = false; }
+  clearInterval(interval);
+  running = false;
+  remaining = mins * 60;
+  totalSeconds = remaining;
+  display.textContent = fmt(remaining);
+  startBtn.textContent = 'Iniciar';
+  fab.textContent = '▶';
+  wave.classList.add('paused');
+  updateRing();
+}
+
+function updateDots() {
+  ['d1','d2','d3','d4'].forEach((id, i) => {
+    document.getElementById(id).classList.toggle('done', i < session);
+  });
+}
+
+updateRing();
+
+// ═══ TASKS ═══
+let tasks = JSON.parse(localStorage.getItem('jm_tasks') || '[]');
+
+function saveTasks() { localStorage.setItem('jm_tasks', JSON.stringify(tasks)); }
+
+function renderTasks() {
+  const grid = document.getElementById('postitsGrid');
+  const empty = document.getElementById('emptyTasks');
+  const badge = document.getElementById('taskBadge');
+  const pending = tasks.filter(t => !t.done).length;
+  badge.textContent = pending + ' pendente' + (pending !== 1 ? 's' : '');
+
+  if (tasks.length === 0) {
+    grid.innerHTML = '';
+    grid.appendChild(empty);
+    return;
+  }
+  empty.style.display = 'none';
+
+  const catColors = { trabalho: '#c9a96e', ti: '#7db8a4', pessoal: '#c07070', casa: '#a07db8', saude: '#7db8b8', outro: '#888' };
+  const catLabels = { trabalho: 'Trabalho', ti: 'TI / Estudo', pessoal: 'Pessoal', casa: 'Casa', saude: 'Saúde', outro: 'Outro' };
+
+  grid.innerHTML = tasks.map((t, i) => `
+    <div class="postit ${t.done ? 'done' : ''}" style="--cat-color:${catColors[t.cat]||'#888'}">
+      <button class="task-check ${t.done ? 'checked' : ''}" onclick="toggleTask(${i})">✓</button>
+      <div class="task-content">
+        <div class="task-text">${t.text}</div>
+        <div class="task-meta">${catLabels[t.cat] || 'Outro'}${t.time ? ' · ' + t.time : ''}</div>
+      </div>
+      <button class="task-del" onclick="deleteTask(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function toggleTask(i) {
+  tasks[i].done = !tasks[i].done;
+  saveTasks(); renderTasks();
+}
+
+function deleteTask(i) {
+  tasks.splice(i, 1);
+  saveTasks(); renderTasks();
+}
+
+async function organizeWithAI() {
+  const input = document.getElementById('aiTaskInput').value.trim();
+  if (!input) return;
+
+  document.getElementById('btnOrganize').disabled = true;
+  document.getElementById('aiLoading').style.display = 'flex';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `Você é um assistente de produtividade. O usuário listou suas tarefas do dia de forma livre. 
+          Organize-as em uma lista JSON estruturada, priorizando por urgência/importância.
+          
+          Tarefas: "${input}"
+          
+          Retorne APENAS um array JSON válido, sem markdown, sem explicação, no formato:
+          [{"text": "descrição da tarefa", "cat": "trabalho|ti|pessoal|casa|saude|outro", "time": "HH:MM ou null", "priority": 1}]
+          
+          Categorias: trabalho (profissional), ti (tecnologia/estudo), pessoal, casa, saude, outro.
+          Ordene do mais prioritário para o menos. Extraia horários se mencionados.`
+        }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content[0].text.trim().replace(/```json|```/g, '');
+    const parsed = JSON.parse(raw);
+    tasks = [...parsed.map(t => ({...t, done: false})), ...tasks];
+    saveTasks(); renderTasks();
+    document.getElementById('aiTaskInput').value = '';
+  } catch(e) {
+    alert('Erro ao organizar tarefas. Tente novamente.');
+  }
+
+  document.getElementById('btnOrganize').disabled = false;
+  document.getElementById('aiLoading').style.display = 'none';
+}
+
+renderTasks();
+
+// ═══ GOALS ═══
+let goals = JSON.parse(localStorage.getItem('jm_goals') || '[]');
+let selectedGoalCat = 'pessoal';
+
+function saveGoals() { localStorage.setItem('jm_goals', JSON.stringify(goals)); }
+
+function selectGoalCat(btn) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  selectedGoalCat = btn.dataset.cat;
+}
+
+function addGoal() {
+  const input = document.getElementById('goalInput');
+  const text = input.value.trim();
+  if (!text) return;
+  goals.push({ text, cat: selectedGoalCat, done: false });
+  saveGoals(); renderGoals();
+  input.value = '';
+}
+
+function toggleGoal(i) {
+  goals[i].done = !goals[i].done;
+  saveGoals(); renderGoals();
+}
+
+function deleteGoal(i) {
+  goals.splice(i, 1);
+  saveGoals(); renderGoals();
+}
+
+function renderGoals() {
+  const list = document.getElementById('goalsList');
+  const badge = document.getElementById('goalBadge');
+  const fill = document.getElementById('goalProgressFill');
+  const pLabel = document.getElementById('goalProgressLabel');
+
+  const total = goals.length;
+  const done = goals.filter(g => g.done).length;
+  badge.textContent = done + ' / ' + total;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  fill.style.width = pct + '%';
+  pLabel.textContent = pct + '%';
+
+  const catColors = { pessoal: '#c07070', trabalho: '#c9a96e', ti: '#7db8a4', saude: '#7db8b8', outro: '#888' };
+  const catLabels = { pessoal: 'Pessoal', trabalho: 'Trabalho', ti: 'TI / Portfólio', saude: 'Saúde', outro: 'Outro' };
+
+  list.innerHTML = goals.map((g, i) => `
+    <div class="goal-item ${g.done ? 'done' : ''}">
+      <button class="goal-check ${g.done ? 'checked' : ''}" onclick="toggleGoal(${i})">✓</button>
+      <div class="goal-content">
+        <div class="goal-text">${g.text}</div>
+        <div class="goal-category" style="color:${catColors[g.cat]||'#888'}">${catLabels[g.cat]||'Outro'}</div>
+      </div>
+      <button class="goal-del" onclick="deleteGoal(${i})">✕</button>
+    </div>
+  `).join('') || '<div class="empty-state">Adicione suas metas do mês acima ✦</div>';
+}
+
+renderGoals();
+</script>
+</body>
+</html>
